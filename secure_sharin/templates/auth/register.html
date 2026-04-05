@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | SecureShare{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="hero-panel">
+        <p class="eyebrow">Private by default</p>
+        <h1>Create a secure sharing workspace in minutes.</h1>
+        <p class="hero-copy">
+            Set download limits, protect links with passwords, and monitor every access
+            attempt from one clean dashboard.
+        </p>
+    </div>
+    <div class="card auth-card">
+        <h2>Create account</h2>
+        <p class="muted">Your password will be stored using bcrypt-backed hashing.</p>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            <div>
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div>
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div>
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+            <div>
+                <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+            <button type="submit" class="button-primary">Register</button>
+        </form>
+        <p class="footer-link">
+            Already registered?
+            <a href="{% url 'auth:login' %}">Sign in</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

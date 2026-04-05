@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | SecureShare{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="card card-tall">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Upload center</p>
+                <h1>Encrypt and share a file</h1>
+            </div>
+            <span class="pill pill-soft">Authenticated workspace</span>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            {% csrf_token %}
+            <div>
+                <label for="{{ form.file.id_for_label }}">Choose file</label>
+                {{ form.file }}
+                {{ form.file.errors }}
+            </div>
+            <div class="two-column">
+                <div>
+                    <label for="{{ form.expiry_hours.id_for_label }}">Expiry in hours</label>
+                    {{ form.expiry_hours }}
+                    <small class="hint">{{ form.expiry_hours.help_text }}</small>
+                    {{ form.expiry_hours.errors }}
+                </div>
+                <div>
+                    <label for="{{ form.download_limit.id_for_label }}">Download limit</label>
+                    {{ form.download_limit }}
+                    {{ form.download_limit.errors }}
+                </div>
+            </div>
+            <div>
+                <label for="{{ form.access_password.id_for_label }}">Optional access password</label>
+                {{ form.access_password }}
+                <small class="hint">{{ form.access_password.help_text }}</small>
+                {{ form.access_password.errors }}
+            </div>
+            <button type="submit" class="button-primary">Encrypt and upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Quick pulse</p>
+                <h2>Your secure space</h2>
+            </div>
+        </div>
+        <div class="metric-list">
+            <div class="metric-card">
+                <span class="metric-label">Encrypted files</span>
+                <strong>{{ secure_files|length }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Protected links</span>
+                <strong>{{ protected_links }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Log review</span>
+                <strong><a href="{% url 'logs:dashboard' %}">Open dashboard</a></strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">File inventory</p>
+            <h2>Shared files</h2>
+        </div>
+    </div>
+    {% if secure_files %}
+        <div class="file-grid">
+            {% for secure_file in secure_files %}
+                <article class="file-card">
+                    <div class="file-card-top">
+                        <div>
+                            <h3>{{ secure_file.original_filename }}</h3>
+                            <p class="muted">ID {{ secure_file.id }}</p>
+                        </div>
+                        <span class="pill {% if secure_file.is_available %}pill-success{% else %}pill-danger{% endif %}">
+                            {{ secure_file.status }}
+                        </span>
+                    </div>
+                    <div class="file-meta">
+                        <span>Uploaded {{ secure_file.upload_time|date:"M d, Y H:i" }}</span>
+                        <span>
+                            {% if secure_file.expiry_time %}
+                                Expires {{ secure_file.expiry_time|date:"M d, Y H:i" }}
+                            {% else %}
+                                No expiry set
+                            {% endif %}
+                        </span>
+                        <span>Downloads {{ secure_file.download_count }}/{{ secure_file.download_limit }}</span>
+                        <span>{% if secure_file.has_password %}Password protected{% else %}Open link{% endif %}</span>
+                    </div>
+                    <div class="share-row">
+                        <input class="input-field share-input" type="text" readonly value="{{ secure_file.share_url }}">
+                        <button type="button" class="button-secondary copy-button" data-copy="{{ secure_file.share_url }}">Copy link</button>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">No files yet. Upload one to generate your first encrypted share link.</p>
+    {% endif %}
+</section>
+{% endblock %}

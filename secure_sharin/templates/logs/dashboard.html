@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Logs | SecureShare{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="card card-tall">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Security dashboard</p>
+                <h1>Access monitoring</h1>
+            </div>
+            <span class="pill {% if suspicious_count %}pill-danger{% else %}pill-success{% endif %}">
+                {{ suspicious_count }} suspicious attempts
+            </span>
+        </div>
+        <div class="metric-list">
+            {% for file_item in file_summaries %}
+                <div class="metric-card metric-card-wide {% if file_item.failed_attempts %}warning-glow{% endif %}">
+                    <div class="metric-row">
+                        <strong>{{ file_item.original_filename }}</strong>
+                        <span class="pill {% if file_item.failed_attempts %}pill-danger{% else %}pill-success{% endif %}">
+                            {{ file_item.failed_attempts }} failed
+                        </span>
+                    </div>
+                    <span class="metric-label">Total attempts: {{ file_item.total_attempts }}</span>
+                    <span class="metric-label">Successful downloads: {{ file_item.successful_attempts }}</span>
+                </div>
+            {% empty %}
+                <p class="empty-state">No access events recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Behavior watch</p>
+                <h2>What counts as suspicious?</h2>
+            </div>
+        </div>
+        <p class="muted">
+            SecureShare marks failed password attempts, expired-link access, limit-reached requests,
+            and cooldown-blocked requests as suspicious activity on this dashboard.
+        </p>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Recent events</p>
+            <h2>Latest file access attempts</h2>
+        </div>
+    </div>
+    {% if recent_logs %}
+        <div class="table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>File</th>
+                        <th>IP address</th>
+                        <th>Outcome</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                        <tr class="{% if log.suspicious %}log-row-danger{% endif %}">
+                            <td>{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+                            <td>{{ log.secure_file.original_filename }}</td>
+                            <td>{{ log.ip_address }}</td>
+                            <td>
+                                <span class="pill {% if log.success %}pill-success{% else %}pill-danger{% endif %}">
+                                    {% if log.success %}Success{% else %}Failure{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ log.reason|cut:"_"|title }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No log entries yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

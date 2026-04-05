@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SecureShare{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body>
+    <div class="page-shell">
+        <div class="background-orb orb-one"></div>
+        <div class="background-orb orb-two"></div>
+        <header class="site-header">
+            <a class="brand-mark" href="{% url 'home' %}">
+                <span class="brand-icon">S</span>
+                <span>
+                    <strong>SecureShare</strong>
+                    <small>Encrypted sharing with active defense</small>
+                </span>
+            </a>
+            <nav class="nav-links">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'files:dashboard' %}">Dashboard</a>
+                    <a href="{% url 'logs:dashboard' %}">Security Logs</a>
+                    <a href="{% url 'auth:logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'auth:login' %}">Login</a>
+                    <a href="{% url 'auth:register' %}">Register</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        <main class="main-content">
+            {% if messages %}
+                <div class="message-stack">
+                    {% for message in messages %}
+                        <div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

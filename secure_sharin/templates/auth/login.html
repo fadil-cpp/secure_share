@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | SecureShare{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="hero-panel">
+        <p class="eyebrow">Secure transfer</p>
+        <h1>Share files with encryption, expiry, and self-destruct links.</h1>
+        <p class="hero-copy">
+            SecureShare encrypts every upload at rest, protects links with passwords,
+            and records suspicious activity before it becomes a problem.
+        </p>
+    </div>
+    <div class="card auth-card">
+        <h2>Welcome back</h2>
+        <p class="muted">Sign in to upload protected files and review access activity.</p>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div>
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div>
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <button type="submit" class="button-primary">Login</button>
+        </form>
+        <p class="footer-link">
+            Need an account?
+            <a href="{% url 'auth:register' %}">Create one</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
