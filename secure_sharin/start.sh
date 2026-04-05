@@ -1,0 +1,1 @@
+python run manage.py runserver
